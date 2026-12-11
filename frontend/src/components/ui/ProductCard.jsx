@@ -1,6 +1,36 @@
 import { Link } from "react-router-dom";
-import { Package, ShoppingCart, Store } from "lucide-react";
+import { ArrowUpRight, Droplets, Package, ShoppingCart, Sparkles, Store, Wheat } from "lucide-react";
 import { formatINR } from "../../utils/format";
+
+function getCategoryVisual(categoryName = "") {
+  const lower = categoryName.toLowerCase();
+  if (lower.includes("grain") || lower.includes("staple")) {
+    return {
+      icon: Wheat,
+      bg: "from-amber-50 to-orange-50",
+      iconColor: "text-amber-600",
+    };
+  }
+  if (lower.includes("dairy") || lower.includes("cooking") || lower.includes("oil")) {
+    return {
+      icon: Droplets,
+      bg: "from-sky-50 to-indigo-50",
+      iconColor: "text-sky-600",
+    };
+  }
+  if (lower.includes("snack") || lower.includes("household")) {
+    return {
+      icon: Sparkles,
+      bg: "from-emerald-50 to-teal-50",
+      iconColor: "text-emerald-600",
+    };
+  }
+  return {
+    icon: Package,
+    bg: "from-slate-50 to-slate-100",
+    iconColor: "text-slate-500",
+  };
+}
 
 /**
  * Product card adapted from 21st.dev Product Listing Card (id: 28227).
@@ -8,35 +38,39 @@ import { formatINR } from "../../utils/format";
  */
 export default function ProductCard({ product, canAddToCart, onAddToCart }) {
   const inStock = product.stock_quantity > 0;
+  const visual = getCategoryVisual(product.category_name);
+  const CategoryIcon = visual.icon;
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col justify-between transition-shadow duration-200 hover:shadow-md">
-      <div className="p-4 flex-1 flex flex-col gap-3">
-        {/* Visual header / placeholder when image_url is not set */}
+    <article className="bg-white border border-slate-200/90 rounded-2xl overflow-hidden flex flex-col justify-between transition-all duration-200 hover:shadow-lg hover:border-slate-300">
+      <div className="p-4 flex-1 flex flex-col gap-3.5">
         <Link
           to={`/products/${product.id}`}
-          className="aspect-[4/3] w-full rounded-lg bg-slate-100 border border-slate-200/70 overflow-hidden flex items-center justify-center relative group"
+          className={`aspect-[4/3] w-full rounded-xl bg-gradient-to-br ${visual.bg} border border-slate-200/60 overflow-hidden flex items-center justify-center relative group`}
         >
           {product.image_url ? (
             <img
               src={product.image_url}
               alt={product.name}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
               loading="lazy"
             />
           ) : (
-            <div className="flex flex-col items-center gap-1.5 text-slate-400">
-              <Package className="w-8 h-8" />
-              <span className="text-[11px] font-medium uppercase tracking-wider">
+            <div className="flex flex-col items-center gap-2">
+              <div className="p-3.5 rounded-2xl bg-white/90 shadow-sm border border-white">
+                <CategoryIcon className={`w-8 h-8 ${visual.iconColor}`} />
+              </div>
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                 {product.category_name}
               </span>
             </div>
           )}
+
           <span
-            className={`absolute top-2 right-2 text-[11px] font-medium px-2 py-0.5 rounded-full border ${
+            className={`absolute top-2.5 right-2.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border backdrop-blur-sm ${
               inStock
-                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                : "bg-rose-50 text-rose-700 border-rose-200"
+                ? "bg-emerald-50/95 text-emerald-700 border-emerald-200"
+                : "bg-rose-50/95 text-rose-700 border-rose-200"
             }`}
           >
             {inStock ? `${product.stock_quantity} in stock` : "Out of stock"}
@@ -44,9 +78,14 @@ export default function ProductCard({ product, canAddToCart, onAddToCart }) {
         </Link>
 
         <div className="flex-1 flex flex-col">
-          <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-1">
-            <Store className="w-3.5 h-3.5 text-slate-400" />
-            <span className="font-medium text-slate-700 truncate">{product.vendor_name}</span>
+          <div className="flex items-center justify-between gap-2 text-xs text-slate-500 mb-1.5">
+            <span className="inline-flex items-center gap-1 font-medium text-slate-700 truncate">
+              <Store className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              {product.vendor_name}
+            </span>
+            <span className="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 shrink-0">
+              {product.category_name}
+            </span>
           </div>
 
           <Link
@@ -56,13 +95,15 @@ export default function ProductCard({ product, canAddToCart, onAddToCart }) {
             {product.name}
           </Link>
 
-          <p className="text-xs text-slate-500 mt-1 line-clamp-2">
+          <p className="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">
             {product.description || "Verified marketplace item."}
           </p>
 
-          <div className="mt-auto pt-3 flex items-baseline justify-between">
-            <span className="text-lg font-bold text-slate-900">{formatINR(product.price)}</span>
-            <span className="text-xs text-slate-400">{product.category_name}</span>
+          <div className="mt-auto pt-3 flex items-baseline justify-between border-t border-slate-100">
+            <span className="text-lg font-bold tracking-tight text-slate-900">
+              {formatINR(product.price)}
+            </span>
+            <span className="text-[11px] text-slate-400">Incl. all taxes</span>
           </div>
         </div>
       </div>
@@ -70,9 +111,12 @@ export default function ProductCard({ product, canAddToCart, onAddToCart }) {
       <div className="px-4 pb-4 pt-0 flex items-center gap-2">
         <Link
           to={`/products/${product.id}`}
-          className="px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-center"
+          className={`inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 ${
+            canAddToCart ? "" : "w-full"
+          }`}
         >
-          Details
+          <span>View Product</span>
+          <ArrowUpRight className="w-3.5 h-3.5" />
         </Link>
         {canAddToCart && (
           <button
@@ -82,10 +126,10 @@ export default function ProductCard({ product, canAddToCart, onAddToCart }) {
             className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
           >
             <ShoppingCart className="w-3.5 h-3.5" />
-            Add to Cart
+            <span>Add to Cart</span>
           </button>
         )}
       </div>
-    </div>
+    </article>
   );
 }
