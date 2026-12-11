@@ -203,7 +203,7 @@ export default function ProductDetailPage() {
                 disabled={!inStock}
                 className="w-full py-2.5 rounded-full bg-orange-500 hover:bg-orange-400 text-white text-sm font-semibold disabled:opacity-40 cursor-pointer"
               >
-                Buy Now
+                Order Now
               </button>
             </div>
           ) : (
