@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { LogOut, MapPin, Search, ShieldCheck, ShoppingBag, ShoppingCart, Store } from "lucide-react";
 import { catalogApi } from "../api/services";
 import { useAuth } from "../context/AuthContext";
@@ -9,7 +9,12 @@ export default function Navbar() {
   const { user, logout } = useAuth();
   const { cart } = useCart();
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
+
+  const isSellerOrAdmin = user?.role === "seller" || user?.role === "admin";
+  const isOnCatalog = location.pathname === "/" || location.pathname.startsWith("/products");
+  const dashboardPath = user?.role === "admin" ? "/admin" : "/seller";
 
   const [categories, setCategories] = useState([]);
   const [searchTerm, setSearchTerm] = useState(searchParams.get("search") || "");
@@ -183,34 +188,70 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Bottom Tier: Category Strip */}
+      {/* Bottom Tier: Category Strip for Customers/Guests, or Products + Dashboard for Seller/Admin */}
       <div className="bg-slate-800 text-slate-100 border-b border-slate-700">
         <div className="w-full max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-10 h-10 flex items-center gap-5 overflow-x-auto text-xs font-medium whitespace-nowrap">
-          <button
-            type="button"
-            onClick={() => applyCatalogFilter("", "")}
-            className={`hover:text-amber-300 cursor-pointer ${
-              selectedCat === "" && !searchTerm ? "text-amber-300 font-semibold" : ""
-            }`}
-          >
-            All Products
-          </button>
-          {categories.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => applyCatalogFilter(searchTerm, String(c.id))}
-              className={`hover:text-amber-300 cursor-pointer ${
-                selectedCat === String(c.id) ? "text-amber-300 font-semibold" : ""
-              }`}
-            >
-              {c.name}
-            </button>
-          ))}
-          {!user && (
-            <Link to="/register" className="ml-auto text-amber-300 hover:underline">
-              Sell on B-Power
-            </Link>
+          {isSellerOrAdmin ? (
+            <>
+              <Link
+                to={dashboardPath}
+                className={`hover:text-amber-300 ${
+                  !isOnCatalog ? "text-amber-300 font-semibold" : ""
+                }`}
+              >
+                Dashboard
+              </Link>
+              <Link
+                to="/"
+                className={`hover:text-amber-300 ${
+                  isOnCatalog && !selectedCat && !searchTerm ? "text-amber-300 font-semibold" : ""
+                }`}
+              >
+                Products
+              </Link>
+              {isOnCatalog &&
+                categories.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => applyCatalogFilter(searchTerm, String(c.id))}
+                    className={`hover:text-amber-300 cursor-pointer ${
+                      selectedCat === String(c.id) ? "text-amber-300 font-semibold" : ""
+                    }`}
+                  >
+                    {c.name}
+                  </button>
+                ))}
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => applyCatalogFilter("", "")}
+                className={`hover:text-amber-300 cursor-pointer ${
+                  selectedCat === "" && !searchTerm ? "text-amber-300 font-semibold" : ""
+                }`}
+              >
+                All Products
+              </button>
+              {categories.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => applyCatalogFilter(searchTerm, String(c.id))}
+                  className={`hover:text-amber-300 cursor-pointer ${
+                    selectedCat === String(c.id) ? "text-amber-300 font-semibold" : ""
+                  }`}
+                >
+                  {c.name}
+                </button>
+              ))}
+              {!user && (
+                <Link to="/register" className="ml-auto text-amber-300 hover:underline">
+                  Sell on B-Power
+                </Link>
+              )}
+            </>
           )}
         </div>
       </div>
