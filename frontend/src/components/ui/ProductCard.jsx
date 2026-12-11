@@ -1,36 +1,8 @@
 import { Link } from "react-router-dom";
-import { Droplets, Package, ShoppingCart, Sparkles, Store, Wheat, Zap } from "lucide-react";
+import { ShoppingCart, Store, Zap } from "lucide-react";
 import { formatINR } from "../../utils/format";
 
-function getCategoryVisual(categoryName = "") {
-  const lower = categoryName.toLowerCase();
-  if (lower.includes("grain") || lower.includes("staple")) {
-    return {
-      icon: Wheat,
-      bg: "from-amber-50 to-orange-50",
-      iconColor: "text-amber-600",
-    };
-  }
-  if (lower.includes("dairy") || lower.includes("cooking") || lower.includes("oil")) {
-    return {
-      icon: Droplets,
-      bg: "from-sky-50 to-indigo-50",
-      iconColor: "text-sky-600",
-    };
-  }
-  if (lower.includes("snack") || lower.includes("household")) {
-    return {
-      icon: Sparkles,
-      bg: "from-emerald-50 to-teal-50",
-      iconColor: "text-emerald-600",
-    };
-  }
-  return {
-    icon: Package,
-    bg: "from-slate-50 to-slate-100",
-    iconColor: "text-slate-500",
-  };
-}
+const FALLBACK_IMAGE = "https://cdn.dummyjson.com/product-images/groceries/honey-jar/thumbnail.webp";
 
 /**
  * Product card adapted from 21st.dev Product Listing Card (id: 28227).
@@ -38,36 +10,24 @@ function getCategoryVisual(categoryName = "") {
  */
 export default function ProductCard({ product, showBuyActions, onAddToCart, onOrderNow }) {
   const inStock = product.stock_quantity > 0;
-  const visual = getCategoryVisual(product.category_name);
-  const CategoryIcon = visual.icon;
+  const imgSrc = product.image_url || FALLBACK_IMAGE;
 
   return (
     <article className="bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col justify-between transition-shadow duration-200 hover:shadow-md hover:border-slate-300">
       <div className="p-4 flex-1 flex flex-col gap-3">
         <Link
           to={`/products/${product.id}`}
-          className="aspect-[4/3] w-full rounded-lg bg-slate-100 border border-slate-200/70 overflow-hidden flex items-center justify-center relative group"
+          className="aspect-[4/3] w-full rounded-lg bg-white border border-slate-200/80 overflow-hidden flex items-center justify-center relative group p-2"
         >
-          {product.image_url ? (
-            <img
-              src={product.image_url}
-              alt={product.name}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-              loading="lazy"
-            />
-          ) : (
-            <div className="flex flex-col items-center gap-2">
-              <div className="p-3.5 rounded-xl bg-white border border-slate-200">
-                <CategoryIcon className="w-7 h-7 text-slate-600" />
-              </div>
-              <span className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
-                {product.category_name}
-              </span>
-            </div>
-          )}
+          <img
+            src={imgSrc}
+            alt={product.name}
+            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+            loading="lazy"
+          />
 
           <span
-            className={`absolute top-2.5 right-2.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border backdrop-blur-sm ${
+            className={`absolute top-2 right-2 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border backdrop-blur-sm ${
               inStock
                 ? "bg-emerald-50/95 text-emerald-700 border-emerald-200"
                 : "bg-rose-50/95 text-rose-700 border-rose-200"

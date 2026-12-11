@@ -125,6 +125,7 @@ def seed_database(db: Session) -> None:
             "description": "Long-grain aged basmati rice, ideal for biryani and daily meals.",
             "price": Decimal("145.00"),
             "stock": 40,
+            "image_url": "https://cdn.dummyjson.com/product-images/groceries/rice/thumbnail.webp",
         },
         {
             "vendor": "FreshMart",
@@ -133,6 +134,7 @@ def seed_database(db: Session) -> None:
             "description": "Refined sunflower cooking oil, 1 litre pouch.",
             "price": Decimal("185.00"),
             "stock": 30,
+            "image_url": "https://cdn.dummyjson.com/product-images/groceries/cooking-oil/thumbnail.webp",
         },
         {
             "vendor": "FreshMart",
@@ -141,6 +143,7 @@ def seed_database(db: Session) -> None:
             "description": "Fresh toned pasteurized milk, 500ml pack.",
             "price": Decimal("32.00"),
             "stock": 50,
+            "image_url": "https://cdn.dummyjson.com/product-images/groceries/milk/thumbnail.webp",
         },
         {
             "vendor": "DailyNeeds Store",
@@ -149,6 +152,7 @@ def seed_database(db: Session) -> None:
             "description": "Crispy butter-flavored tea-time biscuits (200g).",
             "price": Decimal("45.00"),
             "stock": 60,
+            "image_url": "https://cdn.dummyjson.com/product-images/groceries/nescafe-coffee/thumbnail.webp",
         },
         {
             "vendor": "DailyNeeds Store",
@@ -157,6 +161,7 @@ def seed_database(db: Session) -> None:
             "description": "Deep-clean washing powder for machine and hand wash.",
             "price": Decimal("210.00"),
             "stock": 25,
+            "image_url": "https://cdn.dummyjson.com/product-images/groceries/tissue-paper-box/thumbnail.webp",
         },
     ]
 
@@ -175,6 +180,7 @@ def seed_database(db: Session) -> None:
                 name=p_spec["name"],
                 description=p_spec["description"],
                 price=p_spec["price"],
+                image_url=p_spec["image_url"],
                 is_active=True,
             )
             db.add(product)
@@ -190,6 +196,8 @@ def seed_database(db: Session) -> None:
                     effective_from=datetime.now(timezone.utc),
                 )
             )
+        elif not existing.image_url:
+            existing.image_url = p_spec["image_url"]
 
     db.commit()
 

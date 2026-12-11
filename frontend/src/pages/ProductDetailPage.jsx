@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { CheckCircle2, ChevronRight, Lock, Package, ShieldCheck, Store, Truck } from "lucide-react";
+import { CheckCircle2, ChevronRight, Lock, ShieldCheck, Store, Truck } from "lucide-react";
 import { getApiErrorMessage } from "../api/client";
 import { catalogApi } from "../api/services";
 import { useAuth } from "../context/AuthContext";
@@ -82,24 +82,13 @@ export default function ProductDetailPage() {
 
       {/* 3-Column Amazon-Inspired Product Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Product Image / Visual */}
+        {/* Left: Product Image */}
         <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-6 flex items-center justify-center aspect-square">
-          {product.image_url ? (
-            <img
-              src={product.image_url}
-              alt={product.name}
-              className="w-full h-full object-contain rounded-lg"
-            />
-          ) : (
-            <div className="flex flex-col items-center gap-3 text-slate-400">
-              <div className="p-6 rounded-2xl bg-slate-100 border border-slate-200">
-                <Package className="w-16 h-16 text-slate-500" />
-              </div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                {product.category_name}
-              </span>
-            </div>
-          )}
+          <img
+            src={product.image_url || "https://cdn.dummyjson.com/product-images/groceries/honey-jar/thumbnail.webp"}
+            alt={product.name}
+            className="w-full h-full object-contain rounded-lg"
+          />
         </div>
 
         {/* Center: Details & Highlights */}
