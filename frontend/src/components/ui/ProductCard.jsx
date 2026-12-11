@@ -42,11 +42,11 @@ export default function ProductCard({ product, showAddToCart, onAddToCart }) {
   const CategoryIcon = visual.icon;
 
   return (
-    <article className="bg-white border border-slate-200/90 rounded-2xl overflow-hidden flex flex-col justify-between transition-all duration-200 hover:shadow-lg hover:border-slate-300">
-      <div className="p-4 flex-1 flex flex-col gap-3.5">
+    <article className="bg-white border border-slate-200/90 rounded-xl overflow-hidden flex flex-col justify-between transition-all duration-200 hover:shadow-md hover:border-slate-300">
+      <div className="p-3.5 flex-1 flex flex-col gap-3">
         <Link
           to={`/products/${product.id}`}
-          className="aspect-[4/3] w-full rounded-xl bg-slate-100 border border-slate-200/70 overflow-hidden flex items-center justify-center relative group"
+          className="aspect-[5/4] w-full rounded-lg bg-slate-100 border border-slate-200/70 overflow-hidden flex items-center justify-center relative group"
         >
           {product.image_url ? (
             <img
@@ -108,7 +108,7 @@ export default function ProductCard({ product, showAddToCart, onAddToCart }) {
         </div>
       </div>
 
-      <div className="px-4 pb-4 pt-0 flex items-center gap-2">
+      <div className="px-3.5 pb-3.5 pt-0 flex items-center gap-2">
         <Link
           to={`/products/${product.id}`}
           className={`inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 ${
