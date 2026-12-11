@@ -225,3 +225,30 @@ def test_direct_order_does_not_modify_cart(client, db_session):
     assert client.get(f"/api/v1/products/{p_direct['id']}").json()["stock_quantity"] == 6
 
 
+def test_customer_cannot_access_another_customers_order(client, db_session):
+    admin_headers = create_admin_and_token(client, db_session)
+    cust_a_headers = register_and_login_customer(client, email="c_a@test.dev", full_name="Customer A")
+    cust_b_headers = register_and_login_customer(client, email="c_b@test.dev", full_name="Customer B")
+    cat = create_category(db_session, "Dairy", "dairy")
+    _, v_headers = register_vendor_and_login(
+        client, email="v5@test.dev", store_name="MilkCo", admin_headers=admin_headers
+    )
+    p = client.post(
+        "/api/v1/seller/products",
+        headers=v_headers,
+        json={"category_id": cat.id, "name": "Milk", "price": "30.00", "stock_quantity": 10},
+    ).json()
+
+    order_a = client.post(
+        "/api/v1/orders/direct",
+        headers=cust_a_headers,
+        json={"product_id": p["id"], "quantity": 1, "shipping_address": "Address A"},
+    )
+    assert order_a.status_code == 201
+    order_a_id = order_a.json()["id"]
+
+    # Customer B sees 0 orders in their history and gets 404 on Customer A's order ID
+    assert client.get("/api/v1/orders", headers=cust_b_headers).json() == []
+    assert client.get(f"/api/v1/orders/{order_a_id}", headers=cust_b_headers).status_code == 404
+
+
