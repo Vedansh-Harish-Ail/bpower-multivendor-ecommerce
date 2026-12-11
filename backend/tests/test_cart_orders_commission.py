@@ -186,3 +186,42 @@ def test_cart_remove_and_insufficient_stock_checkout(client, db_session):
     # Stock remains untouched at 2
     assert client.get(f"/api/v1/products/{p['id']}").json()["stock_quantity"] == 2
 
+
+def test_direct_order_does_not_modify_cart(client, db_session):
+    admin_headers = create_admin_and_token(client, db_session)
+    cust_headers = register_and_login_customer(client, email="c3@test.dev")
+    cat = create_category(db_session, "Snacks", "snacks")
+    _, v_headers = register_vendor_and_login(
+        client, email="v4@test.dev", store_name="SnackHub", admin_headers=admin_headers
+    )
+
+    p_cart = client.post(
+        "/api/v1/seller/products",
+        headers=v_headers,
+        json={"category_id": cat.id, "name": "Chips", "price": "40.00", "stock_quantity": 10},
+    ).json()
+    p_direct = client.post(
+        "/api/v1/seller/products",
+        headers=v_headers,
+        json={"category_id": cat.id, "name": "Biscuits", "price": "50.00", "stock_quantity": 8},
+    ).json()
+
+    # Customer has 1 item in cart
+    client.post("/api/v1/cart/items", headers=cust_headers, json={"product_id": p_cart["id"], "quantity": 1})
+
+    # Place direct order ("Order Now") for a different product
+    direct_res = client.post(
+        "/api/v1/orders/direct",
+        headers=cust_headers,
+        json={"product_id": p_direct["id"], "quantity": 2, "shipping_address": "10 MG Road, Kochi"},
+    )
+    assert direct_res.status_code == 201
+    assert Decimal(direct_res.json()["total_amount"]) == Decimal("100.00")
+
+    # Cart still has the original 1 item untouched
+    cart = client.get("/api/v1/cart", headers=cust_headers).json()
+    assert cart["total_items"] == 1
+    assert cart["items"][0]["product_id"] == p_cart["id"]
+    assert client.get(f"/api/v1/products/{p_direct['id']}").json()["stock_quantity"] == 6
+
+

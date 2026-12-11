@@ -22,6 +22,7 @@ export const cartApi = {
 
 export const ordersApi = {
   checkout: (data) => apiClient.post("/orders", data).then((r) => r.data),
+  directOrder: (data) => apiClient.post("/orders/direct", data).then((r) => r.data),
   listOrders: () => apiClient.get("/orders").then((r) => r.data),
   getOrder: (id) => apiClient.get(`/orders/${id}`).then((r) => r.data),
 };

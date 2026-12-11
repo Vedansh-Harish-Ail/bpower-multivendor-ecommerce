@@ -17,6 +17,7 @@ from app.models.product import Product
 from app.models.vendor import VendorStatus
 from app.schemas.order import (
     CheckoutRequest,
+    DirectOrderRequest,
     OrderItemResponse,
     OrderResponse,
     PaymentResponse,
@@ -197,6 +198,109 @@ def checkout_cart(db: Session, customer_id: int, payload: CheckoutRequest) -> Or
         )
 
         db.query(CartItem).filter(CartItem.cart_id == cart.id).delete()
+        db.commit()
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception:
+        db.rollback()
+        raise
+
+    created = (
+        db.query(Order)
+        .options(joinedload(Order.items), joinedload(Order.payment))
+        .filter(Order.id == order.id)
+        .first()
+    )
+    return _to_order_response(created)
+
+
+def direct_order(db: Session, customer_id: int, payload: DirectOrderRequest) -> OrderResponse:
+    """
+    Place an immediate order for a single product without touching the customer's cart.
+    Uses the same row-level inventory lock, commission calculation, and simulated payment.
+    """
+    commission_rate = _get_commission_rate(db)
+
+    try:
+        inv = (
+            db.query(Inventory)
+            .filter(Inventory.product_id == payload.product_id)
+            .with_for_update()
+            .first()
+        )
+        product = (
+            db.query(Product)
+            .options(joinedload(Product.vendor))
+            .filter(Product.id == payload.product_id)
+            .first()
+        )
+        if not product or not product.is_active or product.vendor.status != VendorStatus.APPROVED.value:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Product is not available for purchase.",
+            )
+
+        if not inv or inv.stock_quantity < payload.quantity:
+            available = inv.stock_quantity if inv else 0
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Insufficient stock for '{product.name}'. Available: {available}, requested: {payload.quantity}.",
+            )
+
+        subtotal = (product.price * payload.quantity).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+        order = Order(
+            customer_id=customer_id,
+            total_amount=subtotal,
+            status=OrderStatus.PROCESSING.value,
+            shipping_address=payload.shipping_address.strip(),
+        )
+        db.add(order)
+        db.flush()
+
+        order_item = OrderItem(
+            order_id=order.id,
+            product_id=product.id,
+            vendor_id=product.vendor_id,
+            product_name_snapshot=product.name,
+            vendor_name_snapshot=product.vendor.store_name,
+            unit_price_snapshot=product.price,
+            quantity=payload.quantity,
+            subtotal=subtotal,
+            status=OrderItemStatus.PENDING.value,
+        )
+        db.add(order_item)
+        db.flush()
+
+        inv.stock_quantity -= payload.quantity
+
+        commission_amount = (subtotal * commission_rate).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        vendor_payable = (subtotal - commission_amount).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+        db.add(
+            Commission(
+                order_item_id=order_item.id,
+                vendor_id=product.vendor_id,
+                gross_amount=subtotal,
+                commission_rate=commission_rate,
+                commission_amount=commission_amount,
+                vendor_payable=vendor_payable,
+                settlement_status=SettlementStatus.PENDING.value,
+            )
+        )
+
+        db.add(
+            Payment(
+                order_id=order.id,
+                amount=subtotal,
+                payment_method=payload.payment_method.strip() or "simulated_card",
+                status=PaymentStatus.SUCCESS.value,
+                transaction_ref=f"SIM-{uuid.uuid4().hex[:12].upper()}",
+                is_simulated=True,
+            )
+        )
+
         db.commit()
     except HTTPException:
         db.rollback()

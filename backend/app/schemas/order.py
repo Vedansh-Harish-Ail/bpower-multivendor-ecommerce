@@ -12,6 +12,13 @@ class CheckoutRequest(BaseModel):
     payment_method: str = Field(default="simulated_card", max_length=50)
 
 
+class DirectOrderRequest(BaseModel):
+    product_id: int = Field(gt=0)
+    quantity: int = Field(default=1, gt=0, le=100)
+    shipping_address: str = Field(min_length=5, max_length=500)
+    payment_method: str = Field(default="simulated_card", max_length=50)
+
+
 class OrderItemResponse(BaseModel):
     id: int
     product_id: Optional[int]

@@ -50,18 +50,12 @@ export default function CatalogPage() {
     }
   };
 
-  const handleOrderNow = async (productId) => {
+  const handleOrderNow = (productId) => {
     if (!user) {
       navigate("/login");
       return;
     }
-    setFeedback("");
-    try {
-      await addToCart(productId, 1);
-      navigate("/cart");
-    } catch (err) {
-      setFeedback(getApiErrorMessage(err, "Could not proceed to order."));
-    }
+    navigate(`/cart?buyNow=${productId}&qty=1`);
   };
 
   return (

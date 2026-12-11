@@ -43,19 +43,12 @@ export default function ProductDetailPage() {
     }
   };
 
-  const handleOrderNow = async () => {
+  const handleOrderNow = () => {
     if (!user) {
       navigate("/login");
       return;
     }
-    setFeedback("");
-    setError("");
-    try {
-      await addToCart(product.id, quantity);
-      navigate("/cart");
-    } catch (err) {
-      setError(getApiErrorMessage(err, "Failed to proceed to checkout."));
-    }
+    navigate(`/cart?buyNow=${product.id}&qty=${quantity}`);
   };
 
   if (loading) return <p className="text-slate-500 text-sm">Loading product...</p>;
