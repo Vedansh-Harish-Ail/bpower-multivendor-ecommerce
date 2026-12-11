@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CheckCircle2, Clock, IndianRupee, Percent } from "lucide-react";
+import { CheckCircle2, Clock, IndianRupee, Package, Percent, ShoppingBag } from "lucide-react";
 import { getApiErrorMessage } from "../api/client";
 import { catalogApi, sellerApi } from "../api/services";
 import StatsCard from "../components/ui/StatsCard";
@@ -131,20 +131,50 @@ export default function SellerDashboardPage() {
   if (!vendor) return <p className="text-slate-500 text-sm">Loading seller dashboard...</p>;
 
   const isApproved = vendor.status === "approved";
+  const totalStock = products.reduce((sum, p) => sum + Number(p.stock_quantity || 0), 0);
 
   return (
     <div className="space-y-6">
-      <div className="bg-white border border-slate-200 rounded-lg p-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">{vendor.store_name}</h1>
           <p className="text-sm text-slate-600">{vendor.description || "Seller Dashboard"}</p>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-sm text-slate-600">Account Status:</span>
-          <span className={`text-xs px-2.5 py-1 rounded border uppercase font-semibold ${statusBadgeClass(vendor.status)}`}>
+          <span className={`text-xs px-3 py-1 rounded-full border uppercase font-semibold ${statusBadgeClass(vendor.status)}`}>
             {vendor.status}
           </span>
         </div>
+      </div>
+
+      {/* Top KPI Row */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatsCard
+          title="Listed Products"
+          value={products.length}
+          subtitle={`${totalStock} total units in stock`}
+          icon={Package}
+        />
+        <StatsCard
+          title="Order Items"
+          value={orders.length}
+          subtitle="Customer line items for your store"
+          icon={ShoppingBag}
+        />
+        <StatsCard
+          title="Gross Sales"
+          value={formatINR(earnings?.gross_sales || 0)}
+          subtitle={`Platform fee: ${formatINR(earnings?.total_commission || 0)}`}
+          icon={IndianRupee}
+        />
+        <StatsCard
+          title="Pending Payout"
+          value={formatINR(earnings?.pending_settlement || 0)}
+          accentClass="text-amber-700"
+          subtitle={`Settled: ${formatINR(earnings?.settled_amount || 0)}`}
+          icon={Clock}
+        />
       </div>
 
       {!isApproved && (
