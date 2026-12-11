@@ -54,6 +54,20 @@ export default function CatalogPage() {
     }
   };
 
+  const handleOrderNow = async (productId) => {
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+    setFeedback("");
+    try {
+      await addToCart(productId, 1);
+      navigate("/cart");
+    } catch (err) {
+      setFeedback(getApiErrorMessage(err, "Could not proceed to order."));
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-200 pb-4">
@@ -125,8 +139,9 @@ export default function CatalogPage() {
             <ProductCard
               key={product.id}
               product={product}
-              showAddToCart={!user || user.role === "customer"}
+              showBuyActions={!user || user.role === "customer"}
               onAddToCart={handleAddToCart}
+              onOrderNow={handleOrderNow}
             />
           ))}
         </div>

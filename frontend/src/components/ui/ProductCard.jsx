@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Droplets, Package, ShoppingCart, Sparkles, Store, Wheat } from "lucide-react";
+import { Droplets, Package, ShoppingCart, Sparkles, Store, Wheat, Zap } from "lucide-react";
 import { formatINR } from "../../utils/format";
 
 function getCategoryVisual(categoryName = "") {
@@ -36,7 +36,7 @@ function getCategoryVisual(categoryName = "") {
  * Product card adapted from 21st.dev Product Listing Card (id: 28227).
  * Strictly presentation-only: receives backend product data and callbacks.
  */
-export default function ProductCard({ product, showAddToCart, onAddToCart }) {
+export default function ProductCard({ product, showBuyActions, onAddToCart, onOrderNow }) {
   const inStock = product.stock_quantity > 0;
   const visual = getCategoryVisual(product.category_name);
   const CategoryIcon = visual.icon;
@@ -109,25 +109,34 @@ export default function ProductCard({ product, showAddToCart, onAddToCart }) {
       </div>
 
       <div className="px-3.5 pb-3.5 pt-0 flex items-center gap-2">
-        <Link
-          to={`/products/${product.id}`}
-          className={`inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 ${
-            showAddToCart ? "" : "w-full"
-          }`}
-        >
-          <span>View Product</span>
-          <ArrowUpRight className="w-3.5 h-3.5" />
-        </Link>
-        {showAddToCart && (
-          <button
-            type="button"
-            onClick={() => onAddToCart(product.id)}
-            disabled={!inStock}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
+        {showBuyActions ? (
+          <>
+            <button
+              type="button"
+              onClick={() => onAddToCart(product.id)}
+              disabled={!inStock}
+              className="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 text-xs font-medium rounded-lg border border-slate-300 text-slate-800 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+            >
+              <ShoppingCart className="w-3.5 h-3.5" />
+              <span>Add to Cart</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onOrderNow(product.id)}
+              disabled={!inStock}
+              className="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 text-xs font-semibold rounded-lg bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
+            >
+              <Zap className="w-3.5 h-3.5" />
+              <span>Order Now</span>
+            </button>
+          </>
+        ) : (
+          <Link
+            to={`/products/${product.id}`}
+            className="w-full inline-flex items-center justify-center px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50"
           >
-            <ShoppingCart className="w-3.5 h-3.5" />
-            <span>Add to Cart</span>
-          </button>
+            View Details
+          </Link>
         )}
       </div>
     </article>
