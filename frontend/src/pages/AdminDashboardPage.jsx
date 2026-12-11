@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { BarChart2, IndianRupee, ShoppingBag, Store } from "lucide-react";
 import { getApiErrorMessage } from "../api/client";
 import { adminApi } from "../api/services";
+import StatsCard from "../components/ui/StatsCard";
 import { formatDate, formatINR, statusBadgeClass } from "../utils/format";
 
 export default function AdminDashboardPage() {
@@ -107,27 +109,41 @@ export default function AdminDashboardPage() {
       <h1 className="text-2xl font-bold">Administrator Dashboard</h1>
 
       {stats && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-white border border-slate-200 rounded-lg p-4">
-            <p className="text-xs text-slate-500">Vendors (Pending)</p>
-            <p className="text-xl font-bold">
-              {stats.total_vendors} ({stats.pending_vendors})
-            </p>
-          </div>
-          <div className="bg-white border border-slate-200 rounded-lg p-4">
-            <p className="text-xs text-slate-500">Products / Orders</p>
-            <p className="text-xl font-bold">
-              {stats.total_products} / {stats.total_orders}
-            </p>
-          </div>
-          <div className="bg-white border border-slate-200 rounded-lg p-4">
-            <p className="text-xs text-slate-500">Gross Merchandise Value</p>
-            <p className="text-xl font-bold">{formatINR(stats.gross_merchandise_value)}</p>
-          </div>
-          <div className="bg-white border border-slate-200 rounded-lg p-4">
-            <p className="text-xs text-slate-500">Platform Commission</p>
-            <p className="text-xl font-bold text-emerald-700">{formatINR(stats.total_platform_commission)}</p>
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatsCard
+            title="Vendors"
+            value={stats.total_vendors}
+            icon={Store}
+            rows={[
+              { label: "Approved:", value: stats.approved_vendors },
+              { label: "Pending Approval:", value: stats.pending_vendors },
+            ]}
+          />
+          <StatsCard
+            title="Catalog & Orders"
+            value={stats.total_orders}
+            subtitle="Total customer orders"
+            icon={ShoppingBag}
+            rows={[
+              { label: "Products:", value: stats.total_products },
+              { label: "Customers:", value: stats.total_customers },
+            ]}
+          />
+          <StatsCard
+            title="Gross Merchandise Value"
+            value={formatINR(stats.gross_merchandise_value)}
+            subtitle="Total marketplace sales"
+            icon={IndianRupee}
+          />
+          <StatsCard
+            title="Platform Commission"
+            value={formatINR(stats.total_platform_commission)}
+            accentClass="text-emerald-700"
+            icon={BarChart2}
+            rows={[
+              { label: "Pending Payouts:", value: formatINR(stats.pending_vendor_settlements) },
+            ]}
+          />
         </div>
       )}
 

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { CheckCircle2, Clock, IndianRupee, Percent } from "lucide-react";
 import { getApiErrorMessage } from "../api/client";
 import { catalogApi, sellerApi } from "../api/services";
+import StatsCard from "../components/ui/StatsCard";
 import { formatDate, formatINR, statusBadgeClass } from "../utils/format";
 
 export default function SellerDashboardPage() {
@@ -367,23 +369,33 @@ export default function SellerDashboardPage() {
 
       {tab === "earnings" && earnings && (
         <div className="space-y-4">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="bg-white border border-slate-200 rounded-lg p-4">
-              <p className="text-xs text-slate-500">Gross Sales</p>
-              <p className="text-xl font-bold">{formatINR(earnings.gross_sales)}</p>
-            </div>
-            <div className="bg-white border border-slate-200 rounded-lg p-4">
-              <p className="text-xs text-slate-500">Platform Commission</p>
-              <p className="text-xl font-bold">{formatINR(earnings.total_commission)}</p>
-            </div>
-            <div className="bg-white border border-slate-200 rounded-lg p-4">
-              <p className="text-xs text-slate-500">Pending Settlement</p>
-              <p className="text-xl font-bold text-amber-700">{formatINR(earnings.pending_settlement)}</p>
-            </div>
-            <div className="bg-white border border-slate-200 rounded-lg p-4">
-              <p className="text-xs text-slate-500">Settled Amount</p>
-              <p className="text-xl font-bold text-emerald-700">{formatINR(earnings.settled_amount)}</p>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <StatsCard
+              title="Gross Sales"
+              value={formatINR(earnings.gross_sales)}
+              subtitle={`${earnings.total_items_sold} item(s) sold`}
+              icon={IndianRupee}
+            />
+            <StatsCard
+              title="Platform Commission"
+              value={formatINR(earnings.total_commission)}
+              subtitle="10% marketplace fee"
+              icon={Percent}
+            />
+            <StatsCard
+              title="Pending Settlement"
+              value={formatINR(earnings.pending_settlement)}
+              accentClass="text-amber-700"
+              subtitle="Awaiting admin payout"
+              icon={Clock}
+            />
+            <StatsCard
+              title="Settled Amount"
+              value={formatINR(earnings.settled_amount)}
+              accentClass="text-emerald-700"
+              subtitle="Completed payouts"
+              icon={CheckCircle2}
+            />
           </div>
         </div>
       )}
