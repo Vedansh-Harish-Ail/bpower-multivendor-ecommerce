@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Search } from "lucide-react";
 import { getApiErrorMessage } from "../api/client";
 import { catalogApi } from "../api/services";
@@ -9,6 +10,7 @@ import { useCart } from "../context/CartContext";
 export default function CatalogPage() {
   const { user } = useAuth();
   const { addToCart } = useCart();
+  const navigate = useNavigate();
 
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
@@ -39,6 +41,10 @@ export default function CatalogPage() {
   }, [search, selectedCategory]);
 
   const handleAddToCart = async (productId) => {
+    if (!user) {
+      navigate("/login");
+      return;
+    }
     setFeedback("");
     try {
       await addToCart(productId, 1);
@@ -119,7 +125,7 @@ export default function CatalogPage() {
             <ProductCard
               key={product.id}
               product={product}
-              canAddToCart={user?.role === "customer"}
+              showAddToCart={!user || user.role === "customer"}
               onAddToCart={handleAddToCart}
             />
           ))}

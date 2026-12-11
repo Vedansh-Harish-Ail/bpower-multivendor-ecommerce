@@ -36,7 +36,7 @@ function getCategoryVisual(categoryName = "") {
  * Product card adapted from 21st.dev Product Listing Card (id: 28227).
  * Strictly presentation-only: receives backend product data and callbacks.
  */
-export default function ProductCard({ product, canAddToCart, onAddToCart }) {
+export default function ProductCard({ product, showAddToCart, onAddToCart }) {
   const inStock = product.stock_quantity > 0;
   const visual = getCategoryVisual(product.category_name);
   const CategoryIcon = visual.icon;
@@ -112,13 +112,13 @@ export default function ProductCard({ product, canAddToCart, onAddToCart }) {
         <Link
           to={`/products/${product.id}`}
           className={`inline-flex items-center justify-center gap-1 px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 ${
-            canAddToCart ? "" : "w-full"
+            showAddToCart ? "" : "w-full"
           }`}
         >
           <span>View Product</span>
           <ArrowUpRight className="w-3.5 h-3.5" />
         </Link>
-        {canAddToCart && (
+        {showAddToCart && (
           <button
             type="button"
             onClick={() => onAddToCart(product.id)}
