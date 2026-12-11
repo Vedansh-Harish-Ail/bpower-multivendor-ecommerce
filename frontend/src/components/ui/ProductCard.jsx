@@ -46,7 +46,7 @@ export default function ProductCard({ product, canAddToCart, onAddToCart }) {
       <div className="p-4 flex-1 flex flex-col gap-3.5">
         <Link
           to={`/products/${product.id}`}
-          className={`aspect-[4/3] w-full rounded-xl bg-gradient-to-br ${visual.bg} border border-slate-200/60 overflow-hidden flex items-center justify-center relative group`}
+          className="aspect-[4/3] w-full rounded-xl bg-slate-100 border border-slate-200/70 overflow-hidden flex items-center justify-center relative group"
         >
           {product.image_url ? (
             <img
@@ -57,10 +57,10 @@ export default function ProductCard({ product, canAddToCart, onAddToCart }) {
             />
           ) : (
             <div className="flex flex-col items-center gap-2">
-              <div className="p-3.5 rounded-2xl bg-white/90 shadow-sm border border-white">
-                <CategoryIcon className={`w-8 h-8 ${visual.iconColor}`} />
+              <div className="p-3.5 rounded-xl bg-white border border-slate-200">
+                <CategoryIcon className="w-7 h-7 text-slate-600" />
               </div>
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <span className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
                 {product.category_name}
               </span>
             </div>
