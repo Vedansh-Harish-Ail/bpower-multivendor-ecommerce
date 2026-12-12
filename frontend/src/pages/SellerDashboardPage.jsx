@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { CheckCircle2, Clock, IndianRupee, Package, Percent, ShoppingBag } from "lucide-react";
 import { getApiErrorMessage } from "../api/client";
 import { catalogApi, sellerApi } from "../api/services";
+import { DashboardSkeleton } from "../components/ui/Skeleton";
 import StatsCard from "../components/ui/StatsCard";
 import { formatDate, formatINR, statusBadgeClass } from "../utils/format";
 
@@ -128,7 +129,7 @@ export default function SellerDashboardPage() {
     }
   };
 
-  if (!vendor) return <p className="text-slate-500 text-sm">Loading seller dashboard...</p>;
+  if (!vendor) return <DashboardSkeleton />;
 
   const isApproved = vendor.status === "approved";
   const totalStock = products.reduce((sum, p) => sum + Number(p.stock_quantity || 0), 0);

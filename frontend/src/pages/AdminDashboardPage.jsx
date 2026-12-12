@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { BarChart2, IndianRupee, ShoppingBag, Store } from "lucide-react";
 import { getApiErrorMessage } from "../api/client";
 import { adminApi } from "../api/services";
+import { DashboardSkeleton } from "../components/ui/Skeleton";
 import StatsCard from "../components/ui/StatsCard";
 import { formatDate, formatINR, statusBadgeClass } from "../utils/format";
 
@@ -103,6 +104,15 @@ export default function AdminDashboardPage() {
       setError(getApiErrorMessage(err, "Settlement failed."));
     }
   };
+
+  if (!stats && !error) {
+    return (
+      <div className="space-y-6">
+        <h1 className="text-2xl font-bold">Administrator Dashboard</h1>
+        <DashboardSkeleton />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

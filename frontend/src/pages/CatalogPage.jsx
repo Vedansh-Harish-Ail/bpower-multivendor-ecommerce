@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { getApiErrorMessage } from "../api/client";
 import { catalogApi } from "../api/services";
 import ProductCard from "../components/ui/ProductCard";
+import { CatalogSkeleton } from "../components/ui/Skeleton";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 
@@ -88,7 +89,7 @@ export default function CatalogPage() {
       )}
 
       {loading ? (
-        <p className="text-slate-500 text-sm">Loading products...</p>
+        <CatalogSkeleton />
       ) : products.length === 0 ? (
         <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-slate-500 text-sm">
           No products match your search or category filter.

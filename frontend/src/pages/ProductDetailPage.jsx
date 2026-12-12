@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { CheckCircle2, ChevronRight, Lock, ShieldCheck, Store, Truck } from "lucide-react";
 import { getApiErrorMessage } from "../api/client";
 import { catalogApi } from "../api/services";
+import { ProductDetailSkeleton } from "../components/ui/Skeleton";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { formatINR } from "../utils/format";
@@ -51,7 +52,7 @@ export default function ProductDetailPage() {
     navigate(`/cart?buyNow=${product.id}&qty=${quantity}`);
   };
 
-  if (loading) return <p className="text-slate-500 text-sm">Loading product...</p>;
+  if (loading) return <ProductDetailSkeleton />;
   if (error && !product) return <p className="text-rose-600 text-sm">{error}</p>;
 
   const inStock = product.stock_quantity > 0;

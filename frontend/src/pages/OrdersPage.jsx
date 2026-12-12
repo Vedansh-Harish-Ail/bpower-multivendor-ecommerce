@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ordersApi } from "../api/services";
+import { OrdersSkeleton } from "../components/ui/Skeleton";
 import { formatDate, formatINR, statusBadgeClass } from "../utils/format";
 
 export default function OrdersPage() {
@@ -17,7 +18,7 @@ export default function OrdersPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <p className="text-slate-500 text-sm">Loading orders...</p>;
+  if (loading) return <OrdersSkeleton />;
 
   return (
     <div className="space-y-6">
